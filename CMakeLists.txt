@@ -1,0 +1,14 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(mavex VERSION 1.0 LANGUAGES CXX)
+
+# the library: header-only, so INTERFACE (nothing to compile)
+add_library(mavex INTERFACE)
+target_include_directories(mavex INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_compile_features(mavex INTERFACE cxx_std_17)
+
+# your test program
+add_executable(core debug/corefunc.cpp)
+target_link_libraries(core PRIVATE mavex)
+
+
