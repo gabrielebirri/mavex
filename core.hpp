@@ -1,0 +1,67 @@
+#ifndef MAVEX_CORE_HPP
+#define MAVEX_CORE_HPP
+
+/*
+Basic matrix operations and operators
+*/
+
+#include <cmath>    // std::sqrt
+#include <cstddef>  // std::size_t
+
+namespace mavex {
+
+// core data structure (column-major, no heap)
+template <typename T, std::size_t R, std::size_t C>
+struct Matrix {
+    T d[R * C]{};  // plain array, aggregate-friendly
+    constexpr T& operator()(std::size_t r, std::size_t c) { return d[c * R + r]; }
+    constexpr const T& operator()(std::size_t r, std::size_t c) const { return d[c * R + r]; }
+};
+
+// A vector is just a matrix with one column
+template <typename T, std::size_t N>
+using Vector = Matrix<T, N, 1>;
+
+// Matrix multiplication
+// (R x K) * (K x C) -> (R x C). The shared dimension K is checked at compile time.
+template <typename T, std::size_t R, std::size_t K, std::size_t C>
+constexpr Matrix<T, R, C> matrixMult(const Matrix<T, R, K>& A,
+                                     const Matrix<T, K, C>& B) {
+    Matrix<T, R, C> result;  // zero-initialized by the {} in Matrix
+    for (std::size_t j = 0; j < C; ++j) {
+        for (std::size_t k = 0; k < K; ++k) {
+            for (std::size_t i = 0; i < R; ++i) {
+                result(i, j) += A(i, k) * B(k, j);
+            }
+        }
+    }
+    return result;
+}
+
+// Matrix vector multiplication
+// (R x C) * (C x 1) -> (R x 1)
+template <typename T, std::size_t R, std::size_t C>
+constexpr Vector<T, R> matrixVectorMult(const Matrix<T, R, C>& I,
+                                        const Vector<T, C>& v) {
+    Vector<T, R> result;
+    for (std::size_t j = 0; j < C; ++j) {
+        for (std::size_t i = 0; i < R; ++i) {
+            result(i, 0) += I(i, j) * v(j, 0);
+        }
+    }
+    return result;
+}
+
+// Euclidean vector norm
+template <typename T, std::size_t N>
+T vecNorm(const Vector<T, N>& v) {
+    T norm2 = 0;
+    for (std::size_t i = 0; i < N; ++i) {
+        norm2 += v(i, 0) * v(i, 0);
+    }
+    return std::sqrt(norm2);
+}
+
+}  // namespace mavex
+
+#endif  // MAVEX_MATRIX_HPP
