@@ -2,7 +2,7 @@
 #include <mavex/core.hpp>
 
 int main() {
-  constexpr std::size_t n = 10;  // must be known at compile time now
+  constexpr std::size_t n = 3;  // must be known at compile time now
 
   mavex::Matrix<float, n, n> I;  // rotation matrix (zero-initialized)
   mavex::Vector<float, n> v;
@@ -16,24 +16,15 @@ int main() {
   I(2, 2) = 5.0f;
 
   std::cout << "Result:\n";
-  for (std::size_t i = 0; i < n; ++i) {
-    for (std::size_t j = 0; j < n; ++j) {
-      std::cout << I(i, j) << ' ';
-    }
-    std::cout << '\n';
-  }
+  mavex::disp(I);
 
   std::cout << "velocity vector: \n";
-  for (std::size_t i = 0; i < n; ++i) {
-    std::cout << v(i, 0) << '\n';
-  }
+  mavex::disp(v);
 
   mavex::Vector<float, n> result = mavex::matrixMult(I, v);
 
   std::cout << "rotated vector: \n";
-  for (std::size_t i = 0; i < n; ++i) {
-    std::cout << result(i, 0) << '\n';
-  }
+  mavex::disp(result);
 
   float norm = mavex::vecNorm(v);
   std::cout << norm << '\n';

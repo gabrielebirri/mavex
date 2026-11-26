@@ -22,6 +22,17 @@ struct Matrix {
 template <typename T, std::size_t N>
 using Vector = Matrix<T, N, 1>;
 
+// Display a matrix inside the shell
+template <typename T, std::size_t R, std::size_t C>
+void disp(const Matrix<T, R, C>& A) {
+    for (std::size_t i = 0; i < R; ++i) {
+        for (std::size_t j = 0; j < C; ++j) {
+            std::cout << A(i, j) << ' ';
+        }
+        std::cout << '\n';
+    }
+}
+
 // Matrix multiplication
 // (R x K) * (K x C) -> (R x C). The shared dimension K is checked at compile time.
 template <typename T, std::size_t R, std::size_t K, std::size_t C>

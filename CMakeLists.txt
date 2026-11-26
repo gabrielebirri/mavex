@@ -7,8 +7,9 @@ add_library(mavex INTERFACE)
 target_include_directories(mavex INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(mavex INTERFACE cxx_std_17)
 
-# your test program
+# test programs
 add_executable(core debug/corefunc.cpp)
 target_link_libraries(core PRIVATE mavex)
 
-
+add_executable(rot debug/rotations.cpp)
+target_link_libraries(rot PRIVATE mavex)
