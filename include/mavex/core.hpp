@@ -24,6 +24,27 @@ template <typename T, std::size_t R, std::size_t C> struct Matrix {
 // A vector is just a matrix with one column
 template <typename T, std::size_t N> using Vector = Matrix<T, N, 1>;
 
+// Matrix addition: both operands must have the same size (checked at compile
+// time)
+template <typename T, std::size_t R, std::size_t C>
+constexpr Matrix<T, R, C> operator+(const Matrix<T, R, C> &A,
+                                    const Matrix<T, R, C> &B) {
+  Matrix<T, R, C> out;
+  for (std::size_t k = 0; k < R * C; ++k)
+    out.d[k] = A.d[k] + B.d[k];
+  return out;
+}
+
+// Matrix subtraction
+template <typename T, std::size_t R, std::size_t C>
+constexpr Matrix<T, R, C> operator-(const Matrix<T, R, C> &A,
+                                    const Matrix<T, R, C> &B) {
+  Matrix<T, R, C> out;
+  for (std::size_t k = 0; k < R * C; ++k)
+    out.d[k] = A.d[k] - B.d[k];
+  return out;
+}
+
 // Display a matrix inside the shell
 template <typename T, std::size_t R, std::size_t C>
 void disp(const Matrix<T, R, C> &A) {
@@ -35,6 +56,25 @@ void disp(const Matrix<T, R, C> &A) {
   }
 }
 
+// Populate a matrix/vector with elements (row by row)
+template <typename T, std::size_t R, std::size_t C>
+void pm(Matrix<T, R, C> &m, const T (&values)[R * C]) {
+  for (std::size_t i = 0; i < R; ++i) {
+    for (std::size_t j = 0; j < C; ++j) {
+      m(i, j) = values[i * C + j];
+    }
+  }
+}
+
+// Identity matrix
+// Its dimension is known at compile time (as the others)
+template <typename T, std::size_t N> constexpr Matrix<T, N, N> eye() {
+  Matrix<T, N, N> out; // zero-initialized
+  for (std::size_t i = 0; i < N; ++i) {
+    out(i, i) = T(1);
+  }
+  return out;
+}
 // Matrix multiplication
 // (R x K) * (K x C) -> (R x C). The shared dimension K is checked at compile
 // time.
