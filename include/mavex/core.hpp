@@ -7,7 +7,6 @@ Basic matrix operations and operators
 
 #include <cmath>   // std::sqrt
 #include <cstddef> // std::size_t
-#include <cstdint>
 #include <iostream>
 
 namespace mavex {
@@ -136,6 +135,18 @@ constexpr T dot(const Vector<T, N> &a, const Vector<T, N> &b) {
   }
   return value;
 }
+
+// Transpose of a matrix
+template <typename T, std::size_t N> void transpose(Matrix<T, N, N> &A) {
+  for (std::size_t i = 0; i < N; ++i) {
+    for (std::size_t j = i + 1; j < N; ++j) {
+      T tmp = A(i, j);
+      A(i, j) = A(j, i);
+      A(j, i) = tmp;
+    }
+  }
+}
+
 } // namespace mavex
 
 #endif // MAVEX_CORE
