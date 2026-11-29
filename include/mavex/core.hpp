@@ -44,6 +44,41 @@ constexpr Matrix<T, R, C> operator-(const Matrix<T, R, C> &A,
   return out;
 }
 
+namespace detail {
+// Stops the compiler from deducing T from the scalar argument,
+// so T comes only from the matrix.
+template <typename T> struct Identity {
+  using type = T;
+};
+} // namespace detail
+
+// scalar * matrix
+template <typename T, std::size_t R, std::size_t C>
+constexpr Matrix<T, R, C> operator*(typename detail::Identity<T>::type k,
+                                    const Matrix<T, R, C> &A) {
+  Matrix<T, R, C> out;
+  for (std::size_t i = 0; i < R * C; ++i)
+    out.d[i] = k * A.d[i];
+  return out;
+}
+
+// matrix * scalar
+template <typename T, std::size_t R, std::size_t C>
+constexpr Matrix<T, R, C> operator*(const Matrix<T, R, C> &A,
+                                    typename detail::Identity<T>::type k) {
+  return k * A;
+}
+
+// matrix / scalar
+template <typename T, std::size_t R, std::size_t C>
+constexpr Matrix<T, R, C> operator/(const Matrix<T, R, C> &A,
+                                    typename detail::Identity<T>::type k) {
+  Matrix<T, R, C> out;
+  for (std::size_t i = 0; i < R * C; ++i)
+    out.d[i] = A.d[i] / k;
+  return out;
+}
+
 // Display a matrix inside the shell
 template <typename T, std::size_t R, std::size_t C>
 void disp(const Matrix<T, R, C> &A) {
