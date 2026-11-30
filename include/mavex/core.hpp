@@ -79,6 +79,15 @@ constexpr Matrix<T, R, C> operator/(const Matrix<T, R, C> &A,
   return out;
 }
 
+// Trace of a square matrix
+template <typename T, std::size_t N> constexpr T tr(const Matrix<T, N, N> &A) {
+  T trace = T(0);
+  for (std::size_t i = 0; i < N; ++i) {
+    trace += A(i, i);
+  }
+  return trace;
+}
+
 // Display a matrix inside the shell
 template <typename T, std::size_t R, std::size_t C>
 void disp(const Matrix<T, R, C> &A) {
@@ -169,6 +178,16 @@ constexpr T dot(const Vector<T, N> &a, const Vector<T, N> &b) {
     value += a(i, 0) * b(i, 0);
   }
   return value;
+}
+
+template <typename T, std::size_t N1, std::size_t N2>
+constexpr Vector<T, 3> cross(const Vector<T, N1> &a, const Vector<T, N2> &b) {
+
+  Vector<T, 3> result;
+  result(0, 0) = a(1, 0) * b(2, 0) - a(2, 0) * b(1, 0);
+  result(1, 0) = a(2, 0) * b(0, 0) - a(0, 0) * b(2, 0);
+  result(2, 0) = a(0, 0) * b(1, 0) - a(1, 0) * b(0, 0);
+  return result;
 }
 
 // Transpose of a matrix
