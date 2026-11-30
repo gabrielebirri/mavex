@@ -55,6 +55,34 @@ template <typename T> Quaternion<T> DCM2quat(const Matrix<T, 3, 3> &R) {
   return q;
 }
 
+// Quaternion to DCM routine
+template <typename T>
+constexpr Matrix<T, 3, 3> quat2DCM(const Quaternion<T> &q) {
+  const T x = q(0, 0);
+  const T y = q(1, 0);
+  const T z = q(2, 0);
+  const T w = q(3, 0);
+
+  const T xx = x * x, yy = y * y, zz = z * z;
+  const T xy = x * y, xz = x * z, yz = y * z;
+  const T wx = w * x, wy = w * y, wz = w * z;
+
+  Matrix<T, 3, 3> R;
+  R(0, 0) = T(1) - T(2) * (yy + zz);
+  R(0, 1) = T(2) * (xy + wz);
+  R(0, 2) = T(2) * (xz - wy);
+
+  R(1, 0) = T(2) * (xy - wz);
+  R(1, 1) = T(1) - T(2) * (xx + zz);
+  R(1, 2) = T(2) * (yz + wx);
+
+  R(2, 0) = T(2) * (xz + wy);
+  R(2, 1) = T(2) * (yz - wx);
+  R(2, 2) = T(1) - T(2) * (xx + yy);
+
+  return R;
+}
+
 // JPL / Shuster multiplication (ij = -k), scalar-last [x, y, z, w]^T:
 // [w_q*v_p + w_p*v_q - v_q x v_p,  w_q*w_p - v_q·v_p]^T
 // This will be taken as the standard quaternion multiplication
