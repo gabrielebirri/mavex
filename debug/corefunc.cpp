@@ -1,10 +1,8 @@
 #include "mavex/rotations.hpp"
 #include <iostream>
+#include <mavex/const.hpp>
 #include <mavex/core.hpp>
-
-#ifndef PI
-#define PI 3.14159
-#endif
+#include <mavex/quat.hpp>
 
 int main() {
   constexpr std::size_t n = 3; // must be known at compile time now
@@ -73,5 +71,44 @@ int main() {
   auto multiply = mavex::matrixMult(identity, C);
   mavex::disp(multiply);
 
-  return 0;
+  // matrix transpose test
+  mavex::transpose(C);
+  mavex::disp(C);
+
+  // multi rotation
+  float theta = PI / 3;
+  auto R1 = mavex::rotZ(theta);
+  auto R2 = mavex::rotX(theta);
+  auto R3 = mavex::rotZ(theta);
+  mavex::transpose(R2);
+  auto R23 = mavex::matrixMult((R2), R3);
+  auto R323 = mavex::matrixMult(R23, R3);
+  std::cout << "Matrix R323 Rotation" << std::endl;
+  mavex::disp(R323);
+
+  // dcm to quaternion
+  auto DCM = R323;
+  mavex::quat::Quaternion<float> quaternion = mavex::quat::DCM2quat(DCM);
+  mavex::disp(quaternion);
+  auto quatprod = mavex::quat::quatMult(quaternion, quaternion);
+  std::cout << "Quaternion multiply" << std::endl;
+  mavex::disp(quatprod);
+  float quatnorm = mavex::vecNorm(quatprod);
+  std::cout << quatnorm << std::endl;
+
+  // quaternion identity matrix check
+  std::cout << "Quaternion identity test" << std::endl;
+  auto quatidentity = mavex::quat::DCM2quat(identity);
+  mavex::disp(quatidentity);
+
+  // cross product implementation
+  auto vec1 = mavex::Vector<float, 3>();
+  float vals1[3] = {1, 2, 3};
+  mavex::pm(vec1, vals1);
+  auto vec2 = mavex::Vector<float, 3>();
+  float vals2[3] = {4, 5, 6};
+  mavex::pm(vec2, vals2);
+  // cross
+  auto crossprod = mavex::cross(vec1, vec2);
+  mavex::disp(crossprod);
 }
